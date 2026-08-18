@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_employee_view_form_salary_management" model="ir.ui.view">
+        <field name="name">hr.employee.form.salary.management</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='department_id']" position="after">
+                <field name="monthly_gross_salary"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button type="object" name="action_view_otm_salary_statements"
+                        class="oe_stat_button" icon="fa-money"
+                        invisible="otm_salary_statement_count == 0">
+                    <field name="otm_salary_statement_count" widget="statinfo" string="Salary Statements"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

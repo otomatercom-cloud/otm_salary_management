@@ -1,0 +1,1 @@
+from . import otm_salary_statement_generate_wizard

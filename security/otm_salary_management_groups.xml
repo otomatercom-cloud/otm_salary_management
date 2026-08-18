@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_otm_salary_management" model="ir.module.category">
+        <field name="name">Salary Management</field>
+        <field name="sequence">32</field>
+    </record>
+
+    <record id="privilege_otm_salary_manager" model="res.groups.privilege">
+        <field name="name">Salary Manager</field>
+        <field name="category_id" ref="module_category_otm_salary_management"/>
+    </record>
+
+    <!-- Can view/generate/confirm salary statements and set employees'
+         Monthly Gross Salary - deliberately separate from
+         Leave & Attendance's own groups, since salary visibility should
+         be its own, tighter permission, not implied by general HR access. -->
+    <record id="group_otm_salary_manager" model="res.groups">
+        <field name="name">Manager</field>
+        <field name="privilege_id" ref="privilege_otm_salary_manager"/>
+    </record>
+</odoo>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_otm_salary_root"
+              name="Salary"
+              sequence="92"
+              groups="group_otm_salary_manager"/>
+
+    <menuitem id="menu_otm_salary_statements"
+              name="Salary Statements"
+              parent="menu_otm_salary_root"
+              action="otm_salary_statement_action"
+              sequence="10"/>
+
+    <menuitem id="menu_otm_salary_generate"
+              name="Generate Statements"
+              parent="menu_otm_salary_root"
+              action="otm_salary_statement_generate_wizard_action"
+              sequence="20"/>
+</odoo>

@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_otm_salary_statement_manager,otm.salary.statement.manager,model_otm_salary_statement,group_otm_salary_manager,1,1,1,0
+access_otm_salary_statement_generate_wizard_manager,otm.salary.statement.generate.wizard.manager,model_otm_salary_statement_generate_wizard,group_otm_salary_manager,1,1,1,1

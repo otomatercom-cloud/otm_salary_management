@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="otm_salary_statement_view_list" model="ir.ui.view">
+        <field name="name">otm.salary.statement.list</field>
+        <field name="model">otm.salary.statement</field>
+        <field name="arch" type="xml">
+            <list string="Salary Statements" decoration-muted="state == 'draft'">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="month"/>
+                <field name="year"/>
+                <field name="gross_salary" sum="Total Gross"/>
+                <field name="absent_days"/>
+                <field name="deduction_amount" sum="Total Deduction"/>
+                <field name="net_salary" sum="Total Net"/>
+                <field name="state" widget="badge" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="otm_salary_statement_view_form" model="ir.ui.view">
+        <field name="name">otm.salary.statement.form</field>
+        <field name="model">otm.salary.statement</field>
+        <field name="arch" type="xml">
+            <form string="Salary Statement">
+                <header>
+                    <button string="Compute" type="object" name="action_compute"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button string="Confirm" type="object" name="action_confirm"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button string="Reset to Draft" type="object" name="action_reset_to_draft"
+                            invisible="state != 'confirmed'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="employee_id" placeholder="Select employee..." readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="month" readonly="state != 'draft'"/>
+                            <field name="year" readonly="state != 'draft'"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="gross_salary" readonly="state != 'draft'"/>
+                            <field name="working_days_in_month"/>
+                            <field name="absent_days"/>
+                            <field name="per_day_rate"/>
+                            <field name="deduction_amount"/>
+                            <field name="net_salary" class="oe_inline" style="font-weight:bold;"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="otm_salary_statement_view_search" model="ir.ui.view">
+        <field name="name">otm.salary.statement.search</field>
+        <field name="model">otm.salary.statement</field>
+        <field name="arch" type="xml">
+            <search string="Salary Statements">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="year"/>
+                <filter string="Draft" name="filter_draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="Confirmed" name="filter_confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <group>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Month" name="group_month" context="{'group_by': 'month'}"/>
+                    <filter string="Year" name="group_year" context="{'group_by': 'year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="otm_salary_statement_action" model="ir.actions.act_window">
+        <field name="name">Salary Statements</field>
+        <field name="res_model">otm.salary.statement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Generate your first Salary Statement</p>
+        </field>
+    </record>
+</odoo>
