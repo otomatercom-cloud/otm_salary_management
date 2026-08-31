@@ -34,6 +34,11 @@ class OtmSalaryStatement(models.Model):
     year = fields.Integer(required=True, default=lambda self: fields.Date.context_today(self).year)
     date_from = fields.Date(compute='_compute_date_range', store=True)
     date_to = fields.Date(compute='_compute_date_range', store=True)
+    settlement_date = fields.Date(
+        help='When this salary is actually expected to be paid - typically some time '
+             'after the cycle ends (e.g. a period ending Aug 20 might settle Sept 5-6). '
+             'Not auto-computed, since the exact date genuinely varies - set it directly.',
+    )
 
     gross_salary = fields.Float(required=True)
     working_days_in_month = fields.Integer(readonly=True, copy=False)
@@ -61,17 +66,45 @@ class OtmSalaryStatement(models.Model):
             else:
                 statement.name = _('New Salary Statement')
 
-    @api.depends('month', 'year')
+    @api.depends('month', 'year', 'employee_id')
     def _compute_date_range(self):
         for statement in self:
-            if statement.month and statement.year:
-                month = int(statement.month)
-                last_day = calendar_module.monthrange(statement.year, month)[1]
-                statement.date_from = fields.Date.to_date('%s-%02d-01' % (statement.year, month))
-                statement.date_to = fields.Date.to_date('%s-%02d-%02d' % (statement.year, month, last_day))
-            else:
+            if not (statement.month and statement.year):
                 statement.date_from = False
                 statement.date_to = False
+                continue
+
+            month = int(statement.month)
+            year = statement.year
+            cycle_start_day = (
+                statement.employee_id.company_id.otm_salary_cycle_start_day
+                if statement.employee_id else 1
+            ) or 1
+
+            if cycle_start_day <= 1:
+                # Normal calendar month: 1st to last day.
+                last_day = calendar_module.monthrange(year, month)[1]
+                statement.date_from = fields.Date.to_date('%s-%02d-01' % (year, month))
+                statement.date_to = fields.Date.to_date('%s-%02d-%02d' % (year, month, last_day))
+            else:
+                # Custom cycle - the cycle ENDS in the selected Month/Year
+                # (e.g. cycle_start_day=21, Month=August -> the cycle runs
+                # July 21 to Aug 20; "August" is named for where it settles,
+                # not where it starts, matching the July21-Aug20 example
+                # this was built for).
+                if month > 1:
+                    start_year, start_month = year, month - 1
+                else:
+                    start_year, start_month = year - 1, 12
+                # Clamp to the actual last day of each month, in case
+                # cycle_start_day is higher than a short month has (e.g. 31
+                # in a 30-day or February month).
+                start_last_day = calendar_module.monthrange(start_year, start_month)[1]
+                end_last_day = calendar_module.monthrange(year, month)[1]
+                actual_start_day = min(cycle_start_day, start_last_day)
+                actual_end_day = min(cycle_start_day - 1, end_last_day)
+                statement.date_from = fields.Date.to_date('%s-%02d-%02d' % (start_year, start_month, actual_start_day))
+                statement.date_to = fields.Date.to_date('%s-%02d-%02d' % (year, month, actual_end_day))
 
     @api.onchange('employee_id')
     def _onchange_employee_gross_salary(self):

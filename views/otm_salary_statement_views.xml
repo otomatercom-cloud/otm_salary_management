@@ -9,6 +9,7 @@
                 <field name="department_id"/>
                 <field name="month"/>
                 <field name="year"/>
+                <field name="settlement_date" optional="show"/>
                 <field name="gross_salary" sum="Total Gross"/>
                 <field name="absent_days"/>
                 <field name="deduction_amount" sum="Total Deduction"/>
@@ -42,6 +43,7 @@
                             <field name="year" readonly="state != 'draft'"/>
                             <field name="date_from"/>
                             <field name="date_to"/>
+                            <field name="settlement_date"/>
                             <field name="department_id"/>
                         </group>
                         <group>

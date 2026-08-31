@@ -44,6 +44,7 @@ compliance is required.
         'security/ir.model.access.csv',
         'views/otm_salary_statement_views.xml',
         'views/hr_employee_views.xml',
+        'views/res_company_views.xml',
         'wizard/otm_salary_statement_generate_wizard_views.xml',
         'views/otm_salary_management_menus.xml',
     ],
